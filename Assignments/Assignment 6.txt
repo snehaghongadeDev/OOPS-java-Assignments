@@ -1,0 +1,846 @@
+Q1: Student Performance Analyzer (CSV File I/O + Data
+Processing)
+Requirements:
+● Create a class StudentPerformanceAnalyzer.
+● Use BufferedReader with FileReader to read students.csv.
+● Read the file line-by-line using a loop.
+● Skip the header row before processing data.
+Data Storage Using List:
+● Create a class StudentRecord with fields:
+○ name
+○ subject
+○ marks
+● Use a List<StudentRecord> to:
+○ Store all records from the file
+For each line:
+● Split the string using ,
+● Extract:
+○ Student Name
+○ Subject
+○ Marks
+● Create a StudentRecord object
+● Add it to the list
+Processing Logic (Using List + Maps):
+● Traverse the List<StudentRecord> and:
+○ Use HashMap<String, Integer> to store:
+■ Total marks per student
+○ Use HashMap<String, Integer> to store:
+■ Number of subjects per student
+C-DAC Mumbai
+○ Use HashMap<String, StudentRecord> (or suitable structure) to track:
+■ Subject-wise topper (highest marks per subject)
+After processing all records:
+Calculate average marks for each student:
+average = totalMarks / numberOfSubjects
+●
+● Traverse the map to find:
+○ Student with highest total marks (Overall Topper)
+Output File:
+● Use BufferedWriter / FileWriter to write results into report.txt
+Output Format (report.txt):
+===== STUDENT REPORT =====
+Total & Average Marks:
+Amit: Total = 235, Average = 78.33
+Neha: Total = 263, Average = 87.66
+Rahul: Total = 209, Average = 69.66
+Priya: Total = 275, Average = 91.66
+Subject Toppers:
+Math: Priya (91)
+Science: Neha (90)
+English: Priya (95)
+Overall Topper: Priya
+Exception Handling:
+● Handle:
+○ IOException
+○ File not found case
+○ Number format issues (invalid marks)
+Resource Management:
+C-DAC Mumbai
+● Close all resources properly
+OR
+● Use try-with-resources
+Student Data File Content (students.csv):
+StudentID,Name,Subject,Marks
+1,Amit,Math,78
+2,Neha,Math,85
+3,Rahul,Math,67
+1,Amit,Science,82
+2,Neha,Science,90
+3,Rahul,Science,70
+1,Amit,English,75
+2,Neha,English,88
+3,Rahul,English,72
+4,Priya,Math,91
+4,Priya,Science,89
+4,Priya,English,95
+------------------------------
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.File;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+// Data Storage Class: StudentRecord
+class StudentRecord {
+    private String name;
+    private String subject;
+    private int marks;
+
+    public StudentRecord(String name, String subject, int marks) {
+        this.name = name;
+        this.subject = subject;
+        this.marks = marks;
+    }
+
+    public String getName() { return name; }
+    public String getSubject() { return subject; }
+    public int getMarks() { return marks; }
+}
+
+public class StudentPerformanceAnalyzer {
+
+    public static void main(String[] args) {
+        String csvFileName = "students.csv";
+        String reportFileName = "report.txt";
+
+        // Helper step: Generate the students.csv sample file automatically for seamless testing
+        generateSampleCsv(csvFileName);
+
+        // List to store all records from the file
+        List<StudentRecord> studentRecords = new ArrayList<>();
+
+        System.out.println("--- Reading and Parsing " + csvFileName + " ---");
+
+        // Try-with-resources handles safe automatic closing of file readers
+        try (BufferedReader br = new BufferedReader(new FileReader(csvFileName))) {
+            String line;
+            boolean isHeader = true;
+
+            while ((line = br.readLine()) != null) {
+                // Skip the header row before processing data
+                if (isHeader) {
+                    isHeader = false;
+                    continue;
+                }
+
+                // Split the string using comma
+                String[] tokens = line.split(",");
+                if (tokens.length >= 4) {
+                    String name = tokens[1].trim();
+                    String subject = tokens[2].trim();
+                    
+                    // Exception Handling wrapper specifically for invalid numerical marks parse failures
+                    int marks;
+                    try {
+                        marks = Integer.parseInt(tokens[3].trim());
+                    } catch (NumberFormatException nfe) {
+                        System.out.println("[WARN] Skipping malformed row due to invalid marks integer format: " + line);
+                        continue;
+                    }
+
+                    // Create StudentRecord and add it to the list
+                    studentRecords.add(new StudentRecord(name, subject, marks));
+                }
+            }
+        } catch (IOException e) {
+            System.err.println("[ERROR] Critical failure while accessing " + csvFileName + ": " + e.getMessage());
+            return;
+        }
+
+        // --- Processing Logic using Maps ---
+        Map<String, Integer> totalMarksMap = new HashMap<>();
+        Map<String, Integer> subjectsCountMap = new HashMap<>();
+        Map<String, StudentRecord> subjectTopperMap = new HashMap<>();
+
+        // Traverse the List<StudentRecord> to populate operational maps
+        for (StudentRecord record : studentRecords) {
+            String name = record.getName();
+            String subject = record.getSubject();
+            int marks = record.getMarks();
+
+            // Track Total marks per student
+            totalMarksMap.put(name, totalMarksMap.getOrDefault(name, 0) + marks);
+
+            // Track Number of subjects per student
+            subjectsCountMap.put(name, subjectsCountMap.getOrDefault(name, 0) + 1);
+
+            // Track Subject-wise topper (highest marks per subject)
+            if (!subjectTopperMap.containsKey(subject) || marks > subjectTopperMap.get(subject).getMarks()) {
+                subjectTopperMap.put(subject, record);
+            }
+        }
+
+        // Calculate Overall Topper (Student with highest total marks)
+        String overallTopper = "";
+        int highestTotal = -1;
+
+        for (Map.Entry<String, Integer> entry : totalMarksMap.entrySet()) {
+            if (entry.getValue() > highestTotal) {
+                highestTotal = entry.getValue();
+                overallTopper = entry.getKey();
+            }
+        }
+
+        // --- Write Results into report.txt ---
+        System.out.println("--- Compiling analytics and writing out " + reportFileName + " ---");
+        
+        try (BufferedWriter bw = new BufferedWriter(new FileWriter(reportFileName))) {
+            bw.write("===== STUDENT REPORT =====\n\n");
+            bw.write("Total & Average Marks:\n");
+
+            // Loop through students to calculate average and write to file
+            for (String studentName : totalMarksMap.keySet()) {
+                int total = totalMarksMap.get(studentName);
+                int count = subjectsCountMap.get(studentName);
+                double average = (double) total / count;
+
+                // Format matching "Total = 235, Average = 78.33"
+                bw.write(String.format("%s: Total = %d, Average = %.2f\n", studentName, total, average));
+            }
+
+            bw.write("\nSubject Toppers:\n");
+            for (Map.Entry<String, StudentRecord> entry : subjectTopperMap.entrySet()) {
+                String subject = entry.getKey();
+                StudentRecord topperRecord = entry.getValue();
+                bw.write(String.format("%s: %s (%d)\n", subject, topperRecord.getName(), topperRecord.getMarks()));
+            }
+
+            bw.write("\nOverall Topper: " + overallTopper + "\n");
+            
+            System.out.println("Processing completed successfully! Open 'report.txt' to review metrics.");
+
+        } catch (IOException e) {
+            System.err.println("[ERROR] Write failure while compilation output process: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Helper utility to quickly stage raw input data into a real local CSV file.
+     */
+    private static void generateSampleCsv(String fileName) {
+        try (BufferedWriter bw = new BufferedWriter(new FileWriter(fileName))) {
+            bw.write("StudentID,Name,Subject,Marks\n");
+            bw.write("1,Amit,Math,78\n");
+            bw.write("2,Neha,Math,85\n");
+            bw.write("3,Rahul,Math,67\n");
+            bw.write("1,Amit,Science,82\n");
+            bw.write("2,Neha,Science,90\n");
+            bw.write("3,Rahul,Science,70\n");
+            bw.write("1,Amit,English,75\n");
+            bw.write("2,Neha,English,88\n");
+            bw.write("3,Rahul,English,72\n");
+            bw.write("4,Priya,Math,91\n");
+            bw.write("4,Priya,Science,89\n");
+            bw.write("4,Priya,English,95\n");
+        } catch (IOException e) {
+            System.err.println("Could not initialize sample input file data structures: " + e.getMessage());
+        }
+    }
+}
+===================================
+Q2: User Activity File Processor (File I/O)
+Requirements:
+1. Create a class ActivityProcessor.
+2. Use BufferedReader with FileReader to read activity.txt.
+3. Read the file line-by-line using a loop.
+4. For each line:
+○ Split the string using space.
+○ Extract User and Activity.
+5. Use a HashMap<String, Integer> to:
+○ Store user as key
+○ Increment count for each occurrence
+6. After reading all lines:
+○ Traverse the map to find the user with maximum activity
+7. Use BufferedWriter / FileWriter to write results into activity_summary.txt
+8. Add proper exception handling:
+○ IOException
+○ File not found case
+C-DAC Mumbai
+9. Close all resources properly (or use try-with-resources)
+User Activity File Content (activity.txt):
+User1 LOGIN
+User2 LOGIN
+User1 PURCHASE
+User3 LOGIN
+User2 LOGOUT
+User1 LOGOUT
+User4 LOGIN
+User3 PURCHASE
+User2 PURCHASE
+User1 LOGIN
+User4 LOGOUT
+User3 LOGOUT
+User5 LOGIN
+User5 PURCHASE
+User2 LOGIN
+User1 PURCHASE
+User3 LOGIN
+User4 PURCHASE
+User5 LOGOUT
+User2 LOGOUT
+---------------------------------------
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
+
+public class ActivityProcessor {
+
+    public static void main(String[] args) {
+        String inputFileName = "activity.txt";
+        String outputFileName = "activity_summary.txt";
+
+        // Helper step: Generate the sample activity log file automatically for seamless testing
+        generateSampleActivityLog(inputFileName);
+
+        // 5. Use a HashMap to store users and increment count for each occurrence
+        Map<String, Integer> activityMap = new HashMap<>();
+
+        System.out.println("--- Reading and Parsing " + inputFileName + " ---");
+
+        // 2 & 9. Read the file using BufferedReader within a try-with-resources block
+        try (BufferedReader reader = new BufferedReader(new FileReader(inputFileName))) {
+            String line;
+            
+            // 3. Read the file line-by-line using a loop
+            while ((line = reader.readLine()) != null) {
+                line = line.trim();
+                if (line.isEmpty()) {
+                    continue; // Skip any empty lines safely
+                }
+
+                // 4. Split the string using space
+                String[] parts = line.split("\\s+");
+                if (parts.length >= 2) {
+                    // Extract User and Activity
+                    String user = parts[0];
+                    String activity = parts[1]; // Tracked for processing safety
+
+                    // Increment the count for each occurrence in our tracking map
+                    activityMap.put(user, activityMap.getOrDefault(user, 0) + 1);
+                }
+            }
+        } catch (IOException e) {
+            // 8. Handle IOException and File Not Found cases gracefully
+            System.err.println("[ERROR] Failed to read " + inputFileName + ": " + e.getMessage());
+            return;
+        }
+
+        // 6. Traverse the map to find the user with maximum activity
+        String maxActivityUser = "None";
+        int maxActivitiesCount = 0;
+
+        for (Map.Entry<String, Integer> entry : activityMap.entrySet()) {
+            if (entry.getValue() > maxActivitiesCount) {
+                maxActivitiesCount = entry.getValue();
+                maxActivityUser = entry.getKey();
+            }
+        }
+
+        // 7. Use BufferedWriter / FileWriter to write results into activity_summary.txt
+        System.out.println("--- Compiling analytics and writing out " + outputFileName + " ---");
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(outputFileName))) {
+            writer.write("===== USER ACTIVITY SUMMARY =====\n\n");
+            writer.write("Total Activity Metrics per User:\n");
+            writer.write("---------------------------------\n");
+
+            for (Map.Entry<String, Integer> entry : activityMap.entrySet()) {
+                writer.write(String.format("User: %s | Total Actions Logged: %d\n", 
+                        entry.getKey(), entry.getValue()));
+            }
+
+            writer.write("---------------------------------\n");
+            writer.write(String.format("Most Active User: %s (with %d actions)\n", 
+                    maxActivityUser, maxActivitiesCount));
+            writer.write("=================================\n");
+
+            System.out.println("Processing completed successfully! Open 'activity_summary.txt' to view metrics.");
+
+        } catch (IOException e) {
+            System.err.println("[ERROR] Failed to write out compilation summary metrics: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Helper utility to automatically create and populate the local raw 'activity.txt' input file.
+     */
+    private static void generateSampleActivityLog(String fileName) {
+        try (BufferedWriter bw = new BufferedWriter(new FileWriter(fileName))) {
+            bw.write("User1 LOGIN\n");
+            bw.write("User2 LOGIN\n");
+            bw.write("User1 PURCHASE\n");
+            bw.write("User3 LOGIN\n");
+            bw.write("User2 LOGOUT\n");
+            bw.write("User1 LOGOUT\n");
+            bw.write("User4 LOGIN\n");
+            bw.write("User3 PURCHASE\n");
+            bw.write("User2 PURCHASE\n");
+            bw.write("User1 LOGIN\n");
+            bw.write("User4 LOGOUT\n");
+            bw.write("User3 LOGOUT\n");
+            bw.write("User5 LOGIN\n");
+            bw.write("User5 PURCHASE\n");
+            bw.write("User2 LOGIN\n");
+            bw.write("User1 PURCHASE\n");
+            bw.write("User3 LOGIN\n");
+            bw.write("User4 PURCHASE\n");
+            bw.write("User5 LOGOUT\n");
+            bw.write("User2 LOGOUT\n");
+        } catch (IOException e) {
+            System.err.println("Could not initialize localized sample activity data structures: " + e.getMessage());
+        }
+    }
+}
+===================================
+Q3: Error Log Filter System (File I/O)
+Requirements:
+1. Create a class ErrorLogFilter.
+2. Use BufferedReader to read system.log.
+3. Use BufferedWriter to write into error.log.
+4. Initialize a counter variable for error count.
+5. Read file line-by-line:
+○ Check if line contains "ERROR" (use contains() method)
+6. If condition is true:
+○ Write the line into error.log
+○ Increment error counter
+7. After processing:
+○ Print total error count to console
+C-DAC Mumbai
+8. Ensure:
+○ Efficient reading (no full file loading)
+9. Handle exceptions and close resources properly
+Error Log File Content (system.log):
+INFO Server started successfully
+INFO User1 logged in
+WARNING Disk space running low
+ERROR Database connection failed
+INFO Request received from User2
+ERROR Null pointer exception in module X
+INFO User3 logged out
+WARNING High memory usage detected
+ERROR Payment processing failed
+INFO Backup completed successfully
+ERROR Timeout while connecting to API
+INFO User4 logged in
+WARNING CPU usage high
+ERROR File not found exception
+INFO System shutting down
+----------------------------------------
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
+
+public class ErrorLogFilter {
+
+    public static void main(String[] args) {
+        String inputLogFile = "system.log";
+        String outputErrorFile = "error.log";
+        
+        // Helper step: Generate the sample system.log file automatically for testing
+        generateSampleSystemLog(inputLogFile);
+
+        // 4. Initialize a counter variable for error count
+        int errorCount = 0;
+
+        System.out.println("--- Starting Error Log Filter Scanning Process ---");
+        System.out.println("Reading streaming inputs from: " + inputLogFile);
+
+        // 2, 3 & 9. Establish try-with-resources to safely read and write without memory-leaks
+        try (
+            BufferedReader reader = new BufferedReader(new FileReader(inputLogFile));
+            BufferedWriter writer = new BufferedWriter(new FileWriter(outputErrorFile))
+        ) {
+            String line;
+
+            // 5 & 8. Read file line-by-line sequentially for maximum efficiency (no full file loading)
+            while ((line = reader.readLine()) != null) {
+                
+                // 5. Check if the line contains "ERROR"
+                if (line.contains("ERROR")) {
+                    
+                    // 6. Write the line into error.log and append a newline sequence
+                    writer.write(line);
+                    writer.newLine(); 
+                    
+                    // 6. Increment error counter
+                    errorCount++;
+                }
+            }
+            
+            // Flushes buffered character stream data onto physical drive arrays
+            writer.flush();
+
+        } catch (IOException e) {
+            // 9. Handle file exceptions and pipeline interruptions securely
+            System.err.println("[ERROR] Critical File Pipeline Disruption: " + e.getMessage());
+            return;
+        }
+
+        // 7. After processing: Print total error count to console
+        System.out.println("--------------------------------------------------");
+        System.out.println("Processing completed successfully!");
+        System.out.println("Filtered lines saved to target output: " + outputErrorFile);
+        System.out.println("Total Critical [ERROR] Signatures Found: " + errorCount);
+        System.out.println("--------------------------------------------------");
+    }
+
+    /**
+     * Helper utility to automatically stage raw input parameters safely into a real local 'system.log'.
+     */
+    private static void generateSampleSystemLog(String fileName) {
+        try (BufferedWriter bw = new BufferedWriter(new FileWriter(fileName))) {
+            bw.write("INFO Server started successfully\n");
+            bw.write("INFO User1 logged in\n");
+            bw.write("WARNING Disk space running low\n");
+            bw.write("ERROR Database connection failed\n");
+            bw.write("INFO Request received from User2\n");
+            bw.write("ERROR Null pointer exception in module X\n");
+            bw.write("INFO User3 logged out\n");
+            bw.write("WARNING High memory usage detected\n");
+            bw.write("ERROR Payment processing failed\n");
+            bw.write("INFO Backup completed successfully\n");
+            bw.write("ERROR Timeout while connecting to API\n");
+            bw.write("INFO User4 logged in\n");
+            bw.write("WARNING CPU usage high\n");
+            bw.write("ERROR File not found exception\n");
+            bw.write("INFO System shutting down\n");
+        } catch (IOException e) {
+            System.err.println("Could not initialize local sample storage logging infrastructure: " + e.getMessage());
+        }
+    }
+}
+======================================
+
+Q4: Multi-threaded File Word Counter (Multithreading)
+Requirements:
+1. Create a class WordCounterThread:
+○ Implement Runnable
+○ Pass a list of lines (or part of file) to each thread
+2. In run() method:
+○ Count words in assigned lines
+○ Store result in a local variable
+3. In main class:
+○ Read file using BufferedReader
+○ Store lines in a List<String>
+4. Divide the list into parts:
+○ Based on number of threads
+5. Create multiple threads:
+○ Each gets a subset of lines
+6. Use a shared variable for total word count:
+○ Use synchronized block OR
+○ Use AtomicInteger
+7. Start all threads
+8. Use join() to wait for all threads to finish
+9. Print:
+○ Word count per thread
+○ Final total word count
+Word Count File Content (data.txt):
+Java is a powerful programming language used in many real world applications
+Multithreading helps improve performance by executing multiple tasks
+concurrently File handling is an important concept in backend development and
+data processing Students should practice writing efficient and clean code for
+better understanding Concurrency is widely used in systems like web servers
+and data pipelines Learning core Java concepts builds a strong foundation for
+advanced programming Threads can run independently and share resources
+carefully using synchronization Large scale systems depend on optimized code
+and proper resource management Error handling and logging are critical parts of
+any production level application Understanding how memory and CPU work
+helps in writing better programs
+This is a second paragraph to increase the size of the file and simulate real data
+C-DAC Mumbai
+Each line can be processed by different threads to improve performance
+Breaking the problem into smaller parts is a key idea in parallel computing Java
+provides multiple ways to implement multithreading like Runnable and Thread
+Executor framework is commonly used in industry for managing thread pools
+Synchronization ensures that shared data remains consistent across threads
+Race conditions can occur if multiple threads modify shared data incorrectly
+Proper design is required to avoid deadlocks and performance bottlenecks
+Testing multithreaded applications is more complex than single threaded ones
+Practice is the best way to master multithreading concepts in Java
+------------------------------------
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
+
+// 1. Create a class WordCounterThread implementing Runnable
+class WordCounterThread implements Runnable {
+    private final String threadName;
+    private final List<String> assignedLines;
+    private int localWordCount = 0; // 2. Store result in a local variable
+    private final AtomicInteger globalCounter; // 6. Shared variable tracker
+
+    public WordCounterThread(String threadName, List<String> assignedLines, AtomicInteger globalCounter) {
+        this.threadName = threadName;
+        this.assignedLines = assignedLines;
+        this.globalCounter = globalCounter;
+    }
+
+    // 2. Define the run() execution cycle
+    @Override
+    public void run() {
+        for (String line : assignedLines) {
+            line = line.trim();
+            if (line.isEmpty()) {
+                continue;
+            }
+            // Split line by whitespace sequences to isolate words
+            String[] words = line.split("\\s+");
+            localWordCount += words.length;
+        }
+
+        // 9. Print word count calculated per thread
+        System.out.printf("[%s] Finished processing. Local Word Count: %d\n", threadName, localWordCount);
+
+        // 6. Use an AtomicInteger to safely add to the shared total word count without data races
+        globalCounter.addAndGet(localWordCount);
+    }
+}
+
+// 3. Main driver class configuration
+public class MultiThreadedWordCounter {
+
+    public static void main(String[] args) {
+        String dataFileName = "data.txt";
+        
+        // Helper step: Generate the sample data.txt file dynamically for quick execution
+        generateSampleDataFile(dataFileName);
+
+        // 3. Read file using BufferedReader and store lines in a List<String>
+        List<String> allLines = new ArrayList<>();
+        System.out.println("--- Reading input file into memory array segments ---");
+        
+        try (BufferedReader br = new BufferedReader(new FileReader(dataFileName))) {
+            String line;
+            while ((line = br.readLine()) != null) {
+                allLines.add(line);
+            }
+        } catch (IOException e) {
+            System.err.println("[ERROR] Failed to read source target data file: " + e.getMessage());
+            return;
+        }
+
+        int totalLines = allLines.size();
+        System.out.println("Total lines loaded from file: " + totalLines);
+
+        // 4 & 5. Establish thread limits and divide the lines into partitioned subsets
+        int numberOfThreads = 4; 
+        AtomicInteger finalTotalWordCount = new AtomicInteger(0); // 6. Atomic counter variable initialization
+        
+        Thread[] threads = new Thread[numberOfThreads];
+        
+        // Calculate standard block allocations per execution segment
+        int linesPerThread = totalLines / numberOfThreads;
+        int remainingLines = totalLines % numberOfThreads;
+
+        System.out.println("Spawning " + numberOfThreads + " threads for parallel data crunching...\n");
+
+        int currentStartIndex = 0;
+        for (int i = 0; i < numberOfThreads; i++) {
+            // Distribute remaining lines to prevent calculation gaps
+            int currentChunkSize = linesPerThread + (i < remainingLines ? 1 : 0);
+            int currentEndIndex = currentStartIndex + currentChunkSize;
+
+            // Extract the sub-list boundaries safely
+            List<String> threadSubSet = allLines.subList(currentStartIndex, currentEndIndex);
+            
+            String threadIdName = "WorkerThread-" + (i + 1);
+            WordCounterThread task = new WordCounterThread(threadIdName, threadSubSet, finalTotalWordCount);
+            
+            // 7. Initialize and start thread
+            threads[i] = new Thread(task);
+            threads[i].start();
+
+            currentStartIndex = currentEndIndex; // Advance head position tracker
+        }
+
+        // 8. Use join() to wait for all worker threads to finish processing
+        try {
+            for (int i = 0; i < numberOfThreads; i++) {
+                threads[i].join();
+            }
+        } catch (InterruptedException e) {
+            System.err.println("[WARN] Main scheduling context interrupted prematurely: " + e.getMessage());
+            Thread.currentThread().interrupt();
+        }
+
+        // 9. Print final aggregate totals down to terminal prompt
+        System.out.println("--------------------------------------------------");
+        System.out.println("All threads reporting complete status.");
+        System.out.println("Final Total Word Count: " + finalTotalWordCount.get());
+        System.out.println("--------------------------------------------------");
+    }
+
+    /**
+     * Helper utility to quickly build your data.txt file in place.
+     */
+    private static void generateSampleDataFile(String fileName) {
+        try (BufferedWriter bw = new BufferedWriter(new FileWriter(fileName))) {
+            bw.write("Java is a powerful programming language used in many real world applications\n");
+            bw.write("Multithreading helps improve performance by executing multiple tasks\n");
+            bw.write("concurrently File handling is an important concept in backend development and\n");
+            bw.write("data processing Students should practice writing efficient and clean code for\n");
+            bw.write("better understanding Concurrency is widely used in systems like web servers\n");
+            bw.write("and data pipelines Learning core Java concepts builds a strong foundation for\n");
+            bw.write("advanced programming Threads can run independently and share resources\n");
+            bw.write("carefully using synchronization Large scale systems depend on optimized code\n");
+            bw.write("and proper resource management Error handling and logging are critical parts of\n");
+            bw.write("any production level application Understanding how memory and CPU work\n");
+            bw.write("helps in writing better programs\n");
+            bw.write("This is a second paragraph to increase the size of the file and simulate real data\n");
+            bw.write("Each line can be processed by different threads to improve performance\n");
+            bw.write("Breaking the problem into smaller parts is a key idea in parallel computing Java\n");
+            bw.write("provides multiple ways to implement multithreading like Runnable and Thread\n");
+            bw.write("Executor framework is commonly used in industry for managing thread pools\n");
+            bw.write("Synchronization ensures that shared data remains consistent across threads\n");
+            bw.write("Race conditions can occur if multiple threads modify shared data incorrectly\n");
+            bw.write("Proper design is required to avoid deadlocks and performance bottlenecks\n");
+            bw.write("Testing multithreaded applications is more complex than single threaded ones\n");
+            bw.write("Practice is the best way to master multithreading concepts in Java\n");
+        } catch (IOException e) {
+            System.err.println("Could not initialize local sample text storage dataset: " + e.getMessage());
+        }
+    }
+}
+
+=====================================
+
+Q5: Ticket Booking Simulation (Multithreading + Synchronization)
+Requirements:
+1. Create a class TicketBookingSystem:
+○ Maintain total tickets (e.g., int tickets = 10)
+2. Create a method:
+public synchronized void bookTicket(String userName)
+3. Inside method:
+○ Check if tickets are available
+○ If yes:
+■ Decrement ticket count
+■ Print success message
+○ Else:
+■ Print failure message
+4. Create a class UserThread:
+○ Implement Runnable
+○ Pass the user name and the booking system object
+5. In run():
+○ Call bookTicket()
+6. In main class:
+○ Create multiple user threads (more than 10)
+7. Start all threads simultaneously
+8. Observe output:
+○ Ensure no negative tickets
+○ No double booking
+9. (Optinal) Add a small delay using Thread.sleep() to simulate real-world concurrency
+-------------------------------------------------
+import java.util.ArrayList;
+import java.util.List;
+
+// 1. Create a class TicketBookingSystem
+class TicketBookingSystem {
+    // Maintain total tickets available for reservation
+    private int availableTickets = 10;
+
+    // 2. Create a synchronized method to lock access during multi-threaded race conditions
+    public synchronized void bookTicket(String userName) {
+        System.out.println(">>> " + userName + " is checking ticket availability...");
+        
+        // 9. Add a small delay using Thread.sleep() to simulate real-world processing latency
+        try {
+            Thread.sleep(100); 
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+
+        // 3. Inside method: Check if tickets are available
+        if (availableTickets > 0) {
+            // If yes: Decrement ticket count and print success message
+            availableTickets--;
+            System.out.printf("   SUCCESS! [Ticket #%02d] reserved for %s. (Remaining Inventory: %d)\n", 
+                    (10 - availableTickets), userName, availableTickets);
+        } else {
+            // Else: Print failure message
+            System.out.println("   FAILURE! Sorry " + userName + ", Tickets are completely SOLD OUT.");
+        }
+    }
+}
+
+// 4. Create a class UserThread implementing Runnable
+class UserThread implements Runnable {
+    private final String userName;
+    private final TicketBookingSystem bookingSystem;
+
+    // Pass the user name and the booking system object
+    public UserThread(String userName, TicketBookingSystem bookingSystem) {
+        this.userName = userName;
+        this.bookingSystem = bookingSystem;
+    }
+
+    // 5. In run(): Call bookTicket()
+    @Override
+    public void run() {
+        bookingSystem.bookTicket(userName);
+    }
+}
+
+// 6. Main execution class configuration
+public class RealTimeTicketSimulation {
+
+    public static void main(String[] args) {
+        System.out.println("--- Initializing Secure Thread-Safe Reservation Grid ---\n");
+
+        // Single instance shared by all threads
+        TicketBookingSystem centralHubSystem = new TicketBookingSystem();
+
+        // 6. Create multiple user threads (more than 10 to intentionally exceed inventory)
+        String[] customerNames = {
+            "Amit", "Neha", "Rahul", "Priya", "Vikram", 
+            "Sneha", "Rohan", "Anjali", "Karan", "Pooja", 
+            "Deepak", "Shweta", "Siddharth", "Tanvi"
+        };
+
+        List<Thread> activePool = new ArrayList<>();
+
+        // Instantiate threads mapping down our customer sequence
+        for (String customer : customerNames) {
+            UserThread bookingTask = new UserThread(customer, centralHubSystem);
+            activePool.add(new Thread(bookingTask));
+        }
+
+        System.out.println("Opening server lines... Starting all threads simultaneously.\n");
+        
+        // 7. Start all threads simultaneously
+        for (Thread clientThread : activePool) {
+            clientThread.start();
+        }
+
+        // Wait for execution blocks to finish gracefully before closing main
+        for (Thread clientThread : activePool) {
+            try {
+                clientThread.join();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
+
+        // 8. Observe output confirmation
+        System.out.println("\n---------------------------------------------------------");
+        System.out.println("Simulation Ended. Central data pipeline has closed cleanly.");
+        System.out.println("---------------------------------------------------------");
+    }
+}
+
+======================================
+======================================

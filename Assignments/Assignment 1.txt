@@ -1,0 +1,833 @@
+1. What is Java?
+Java is a high-level, class-based, object-oriented programming language designed to have as few implementation dependencies as possible. It is widely used for building enterprise-scale applications, android apps, web services, and big data systems.
+-------------------------
+2. Is Java platform dependent or independent?
+
+Java is platform-independent when it comes to its source code and compiled bytecode. However, the software that executes it—the Java Virtual Machine (JVM)—is platform-dependent, meaning you download a specific JVM setup for Windows, Mac, or Linux.
+
+3. What is JVM?
+The JVM (Java Virtual Machine) is the engine that drives execution. It acts as an abstract runtime environment that takes your compiled Java bytecode (.class files) and translates it into machine code that your computer’s operating system can run.
+
+4. What is JDK and JRE?
+JDK (Java Development Kit): The full developer software bundle. It includes the JRE plus tools needed to write and compile code (like the compiler javac).
+
+JRE (Java Runtime Environment): The installation package meant only to run existing Java applications. It bundles the JVM along with Java's core class libraries.
+
+5. Why is Java called “Write Once, Run Anywhere”?
+Because when you compile Java code, it doesn't compile down to a specific computer's native language. Instead, it compiles into bytecode. Any computer with a JVM installed can read and run that exact same bytecode without needing you to rewrite or recompile the original program.
+
+Classes, Objects, & Entry Points
+6. What is a class in Java?
+A class is a structural blueprint or template used to create objects. It outlines the data fields (attributes) and methods (behaviors) that any object built from it will possess.
+
+7. What is an object?
+An object is a basic unit of Object-Oriented Programming that represents a real-world entity created from a class. It represents a living instance of a class that holds actual values in memory.
+
+8. What is the main method in Java?
+The main method is the precise entry point where the JVM starts executing any standard Java application. Its signature is rigidly defined as:
+
+Java
+public static void main(String[] args)
+9. What is the use of System.out.println()?
+It is a built-in command used to print text outputs directly to the console screen, automatically appending a newline break at the end of the printed message.
+
+Data Types, Variables, & Operators
+11. What are data types in Java?
+Data types tell the computer what kind of value a variable can hold and how much memory to set aside for it. Java classifies them into two main buckets: Primitive types (basic system-defined types) and Non-Primitive types (like Arrays, Classes, and Interfaces).
+
+12. Give examples of primitive data types.
+Java has exactly 8 primitive data types:
+
+Integers: byte, short, int, long
+
+Decimals: float, double
+
+Text character: char
+
+Logical state: boolean
+
+13. What is a variable?
+A variable is a named storage location in your computer's memory that holds data during the execution of your program.
+
+14. How do you declare a variable in Java?
+Specify the data type followed by the variable's unique name, and optionally assign it an initial value:
+
+Java
+int studentAge = 21;
+15. What is the difference between int and float?
+int stores whole integer numbers (e.g., 45, -100) without decimals and uses 4 bytes of memory.
+
+float stores fractional decimal numbers (e.g., 45.99f, -0.12f) and uses 4 bytes of memory with single-precision.
+
+16. What is type casting?
+Type casting is the process of converting a value from one data type into another. It can happen automatically (widening, like moving an int to a double) or manually via explicit conversion syntax (narrowing, like converting a double down to an int).
+
+17. What is the default value of int?
+Class-level instance or static variable integers default to 0. (Note: Local variables declared inside methods do not get a default value and must be initialized manually before use.)
+
+18. What is a keyword in Java?
+Keywords are reserved, predefined words (like public, class, void, if, while) that have a specific, permanent meaning to the Java compiler.
+
+19. Can we use reserved keywords as variable names?
+No. Using a reserved keyword as an identifier will cause a compile-time error.
+
+20. What is the difference between = and ==?
+= is the assignment operator. It copies the value from its right side into the variable on its left side (x = 5;).
+
+== is a relational comparison operator. It evaluates whether the values on both sides are equal and returns a boolean result (true or false).
+
+Control Flow & Loops
+21. What is an if statement?
+An if statement is a conditional control block that tells your program to run a specific piece of code only if a given test condition evaluates to true.
+
+22. Difference between if and switch?
+An if-else block evaluates expressions based on ranges or multiple complex logical conditions (like age >= 18 && score < 50).
+
+A switch block tests a single variable against a fixed list of discrete, constant values (like matching an integer or string case exactly).
+
+23. What is a loop?
+A loop is a programming construct used to execute a specific block of code repeatedly as long as a specified condition remains true.
+
+24. Types of loops in Java?
+Java provides four types of loops:
+
+for loop
+
+while loop
+
+do-while loop
+
+Enhanced for-each loop (used for arrays and collections)
+
+25. Difference between for loop and while loop?
+A for loop is ideal when you know exactly how many times the code needs to repeat beforehand. It groups initialization, condition checking, and increments in one line.
+
+A while loop is preferred when the exact number of iterations is unknown ahead of time, and execution depends entirely on when a condition shifts to false.
+
+26. What is break statement?
+The break statement instantly terminates the innermost running loop or switch block, immediately passing control to the next line of code outside that block.
+
+27. What is continue statement?
+The continue statement skips the rest of the current iteration's code inside a loop and jumps straight to the condition evaluation or step counter for the next loop cycle.
+
+Edge Cases & System Constraints
+28. What will happen if we don’t write the main method?
+The program will compile perfectly fine into a .class bytecode file. However, if you try to run it as a standalone program, the JVM will throw a runtime error stating that it cannot find the main method entry point.
+
+29. Can we run a Java program without class?
+No. Every single line of executable logic in Java must live inside a class.
+
+30. What happens if we don’t compile a Java program?
+If you don't compile the raw .java text source code file into a binary .class bytecode file, the JVM has no instructions to read, and the program cannot be executed. (Note: Since Java 11, you can run single-file source code programs directly using java Program.java without a visible manual compilation step, but the tools still compile it behind the scenes in memory).
+
+31. Can a variable change its data type?
+No. Java is a statically-typed language. Once a variable is declared with a specific data type (e.g., int x;), its data type is permanently locked and cannot be changed later in the program.
+
+32. What is the size of int in Java?
+The size of an int is 4 bytes (32 bits), and this remains true across every platform or operating system running Java.
+
+33. Why Java does not support pointers directly?
+Java avoids direct memory pointer manipulation to protect security and simplicity. Eliminating manual pointer access prevents programmers from accidentally referencing unallocated memory addresses, causing memory corruption, or bypassing object security restrictions. Instead, memory management is handled safely by the JVM through internal references and automatic garbage collection.
+===============================
+1. Write a Java program to declare variables of all primitive data types and print their
+values.
+
+public class PrimitiveDemo {
+    public static void main(String[] args) {
+        byte b = 127;
+        short s = 32767;
+        int i = 2147483647;
+        long l = 9223372036854775807L;
+        float f = 3.14f;
+        double d = 3.1415926535;
+        char c = 'A';
+        boolean bool = true;
+
+        System.out.println("byte: " + b + "\nshort: " + s + "\nint: " + i);
+        System.out.println("long: " + l + "\nfloat: " + f + "\ndouble: " + d);
+        System.out.println("char: " + c + "\nboolean: " + bool);
+    }
+}
+--------------------------
+2. Take two numbers (int and double) and perform:
+○ Addition
+○ Division
+○ Type casting result to int
+
+public class MixedTypeMath {
+    public static void main(String[] args) {
+        int num1 = 15;
+        double num2 = 4.0;
+
+        double sum = num1 + num2;
+        double div = num1 / num2;
+        int castedDiv = (int) div; // Narrowing type casting
+
+        System.out.println("Addition: " + sum);
+        System.out.println("Division: " + div);
+        System.out.println("Casted Division to int: " + castedDiv);
+    }
+}
+---------------------------------
+3. Write a program to convert:
+○ int → double
+○ double → int
+
+public class ConversionDemo {
+    public static void main(String[] args) {
+        // int -> double (Implicit/Widening)
+        int myInt = 42;
+        double myDouble = myInt;
+        System.out.println("Int to Double: " + myDouble);
+
+        // double -> int (Explicit/Narrowing)
+        double sourceDouble = 99.99;
+        int targetInt = (int) sourceDouble; // Truncates the decimal part
+        System.out.println("Double to Int: " + targetInt);
+    }
+}
+------------------------------------
+4. Write a program to find ASCII value of a character.
+
+public class AsciiValue {
+    public static void main(String[] args) {
+        char ch = 'Z';
+        int ascii = ch; // Implicit conversion from char to int
+        System.out.println("The ASCII value of " + ch + " is: " + ascii);
+    }
+}
+------------------------------------
+5. Take a character input and print:
+ Next Character
+Previous character
+
+import java.util.Scanner;
+
+public class NeighborChars {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Enter a character: ");
+        char ch = sc.next().charAt(0);
+
+        char prev = (char) (ch - 1);
+        char next = (char) (ch + 1);
+
+        System.out.println("Previous character: " + prev);
+        System.out.println("Next character: " + next);
+        sc.close();
+    }
+}
+--------------------------------
+6. Write a program to check whether a number is:
+○ Positive
+○ Negative
+○ Zero
+
+public class CheckSign {
+    public static void main(String[] args) {
+        int number = -25;
+        if (number > 0) {
+            System.out.println("Positive");
+        } else if (number < 0) {
+            System.out.println("Negative");
+        } else {
+            System.out.println("Zero");
+        }
+    }
+}
+-----------------------------------
+7. Write a program to find the largest of three numbers.
+
+public class MaxOfThree {
+    public static void main(String[] args) {
+        int a = 45, b = 78, c = 32;
+        int largest = a;
+
+        if (b > largest) largest = b;
+        if (c > largest) largest = c;
+
+        System.out.println("Largest number is: " + largest);
+    }
+}
+---------------------------------------
+8. Write a program to check whether a year is a leap year.
+
+public class LeapYear {
+    public static void main(String[] args) {
+        int year = 2024;
+        // A year is a leap year if divisible by 4, but not by 100 unless also divisible by 400
+        boolean isLeap = (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0);
+        System.out.println(year + " is a leap year? " + isLeap);
+    }
+}
+------------------------------------------
+9. Create a simple calculator using switch:
+○ Input: two numbers + operator
+○ Perform: +, -, *, /
+
+import java.util.Scanner;
+
+public class SwitchCalculator {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Enter first number: ");
+        double n1 = sc.nextDouble();
+        System.out.print("Enter operator (+, -, *, /): ");
+        char op = sc.next().charAt(0);
+        System.out.print("Enter second number: ");
+        double n2 = sc.nextDouble();
+
+        switch (op) {
+            case '+': System.out.println("Result: " + (n1 + n2)); break;
+            case '-': System.out.println("Result: " + (n1 - n2)); break;
+            case '*': System.out.println("Result: " + (n1 * n2)); break;
+            case '/': 
+                if (n2 != 0) System.out.println("Result: " + (n1 / n2));
+                else System.out.println("Error: Division by zero");
+                break;
+            default: System.out.println("Invalid Operator");
+        }
+        sc.close();
+    }
+}
+-------------------------------------------
+10. Write a program to check whether a character is:
+● Vowel or consonant
+
+public class VowelConsonant {
+    public static void main(String[] args) {
+        char ch = 'e';
+        char lowerCh = Character.toLowerCase(ch);
+
+        if (lowerCh == 'a' || lowerCh == 'e' || lowerCh == 'i' || lowerCh == 'o' || lowerCh == 'u') {
+            System.out.println(ch + " is a Vowel");
+        } else if (lowerCh >= 'a' && lowerCh <= 'z') {
+            System.out.println(ch + " is a Consonant");
+        } else {
+            System.out.println("Not an alphabetic character");
+        }
+    }
+}
+----------------------------------------------
+11. Print numbers from 1 to 50 using:
+● for loop
+● while loop
+
+public class LoopPrint {
+    public static void main(String[] args) {
+        System.out.println("--- For Loop ---");
+        for (int i = 1; i <= 50; i++) {
+            System.out.print(i + " ");
+        }
+        
+        System.out.println("\n--- While Loop ---");
+        int j = 1;
+        while (j <= 50) {
+            System.out.print(j + " ");
+            j++;
+        }
+    }
+}
+----------------------------------------------
+
+12. Write a program to print sum of first N natural numbers.
+
+public class NaturalSum {
+    public static void main(String[] args) {
+        int n = 10;
+        int sum = 0;
+        for (int i = 1; i <= n; i++) {
+            sum += i;
+        }
+        System.out.println("Sum of first " + n + " terms: " + sum);
+    }
+}
+---------------------------------------------
+
+13. Write a program to print multiplication table of a number.
+
+public class MathTable {
+    public static void main(String[] args) {
+        int num = 7;
+        for (int i = 1; i <= 10; i++) {
+            System.out.println(num + " x " + i + " = " + (num * i));
+        }
+    }
+}
+----------------------------------
+
+14. Write a program to reverse a number.
+
+public class ReverseNumber {
+    public static void main(String[] args) {
+        int num = 12345, reverse = 0;
+        while (num != 0) {
+            int digit = num % 10;
+            reverse = reverse * 10 + digit;
+            num /= 10;
+        }
+        System.out.println("Reversed Number: " + reverse);
+    }
+}
+------------------------------------------------
+
+15. Write a program to count digits in a number.
+
+public class CountDigits {
+    public static void main(String[] args) {
+        int num = 987654, count = 0;
+        int temp = Math.abs(num); // handling negative values safely
+        if (temp == 0) count = 1;
+        
+        while (temp > 0) {
+            count++;
+            temp /= 10;
+        }
+        System.out.println("Total Digits: " + count);
+    }
+}
+-------------------------------------------------
+
+16. Write a program to check whether a number is palindrome.
+
+public class PalindromeCheck {
+    public static void main(String[] args) {
+        int original = 121, reverse = 0;
+        int temp = original;
+
+        while (temp > 0) {
+            reverse = (reverse * 10) + (temp % 10);
+            temp /= 10;
+        }
+        System.out.println(original + " is Palindrome? " + (original == reverse));
+    }
+}
+---------------------------------------------
+
+17. Write a program to find factorial of a number.
+
+public class Factorial {
+    public static void main(String[] args) {
+        int num = 5;
+        long factorial = 1;
+        for (int i = 1; i <= num; i++) {
+            factorial *= i;
+        }
+        System.out.println("Factorial of " + num + " is: " + factorial);
+    }
+}
+-------------------------------------------------
+
+18. Write a program to print Fibonacci series up to N terms.
+
+public class Fibonacci {
+    public static void main(String[] args) {
+        int n = 8, t1 = 0, t2 = 1;
+        System.out.print("Fibonacci Series up to " + n + " terms: ");
+
+        for (int i = 1; i <= n; ++i) {
+            System.out.print(t1 + " ");
+            int sum = t1 + t2;
+            t1 = t2;
+            t2 = sum;
+        }
+    }
+}
+-----------------------------------------
+
+19. Print:
+*
+**
+***
+****
+
+public class Pattern1 {
+    public static void main(String[] args) {
+        for (int i = 1; i <= 4; i++) {
+            for (int j = 1; j <= i; j++) {
+                System.out.print("*");
+            }
+            System.out.println();
+        }
+    }
+}
+-------------------------------------
+
+20. Print:
+1
+12
+123
+1234
+
+public class Pattern2 {
+    public static void main(String[] args) {
+        for (int i = 1; i <= 4; i++) {
+            for (int j = 1; j <= i; j++) {
+                System.out.print(j);
+            }
+            System.out.println();
+        }
+    }
+}
+-----------------------------------------
+
+21. Print:
+****
+***
+**
+*
+
+public class Pattern3 {
+    public static void main(String[] args) {
+        for (int i = 4; i >= 1; i--) {
+            for (int j = 1; j <= i; j++) {
+                System.out.print("*");
+            }
+            System.out.println();
+        }
+    }
+}
+
+----------------------------------------
+
+22. Write a program to check whether a number is prime.
+
+public class PrimeCheck {
+    public static void main(String[] args) {
+        int num = 29;
+        boolean isPrime = num > 1;
+        for (int i = 2; i <= Math.sqrt(num); i++) {
+            if (num % i == 0) {
+                isPrime = false;
+                break;
+            }
+        }
+        System.out.println(num + " is Prime? " + isPrime);
+    }
+}
+
+--------------------------------------
+
+23. Write a program to find sum of even and odd numbers separately (1 to N).
+
+public class EvenOddSum {
+    public static void main(String[] args) {
+        int n = 10, evenSum = 0, oddSum = 0;
+        for (int i = 1; i <= n; i++) {
+            if (i % 2 == 0) evenSum += i;
+            else oddSum += i;
+        }
+        System.out.println("Even Sum: " + evenSum + " | Odd Sum: " + oddSum);
+    }
+}
+
+----------------------------------------
+
+24. Write a program to find largest digit in a number.
+
+public class MaxDigit {
+    public static void main(String[] args) {
+        int num = 14926, maxDigit = 0;
+        while (num > 0) {
+            int digit = num % 10;
+            if (digit > maxDigit) maxDigit = digit;
+            num /= 10;
+        }
+        System.out.println("Largest Digit is: " + maxDigit);
+    }
+}
+
+--------------------------------------------
+
+25. Write a program to swap two numbers:
+● With third variable
+● Without third variable
+
+public class SwapDemo {
+    public static void main(String[] args) {
+        // Approach A: With Third Variable
+        int a = 5, b = 10;
+        int temp = a;
+        a = b;
+        b = temp;
+        System.out.println("With variable swap -> a: " + a + ", b: " + b);
+
+        // Approach B: Without Third Variable (Arithmetic Operations)
+        int x = 20, y = 40;
+        x = x + y; // 60
+        y = x - y; // 20
+        x = x - y; // 40
+        System.out.println("Without variable swap -> x: " + x + ", y: " + y);
+    }
+}
+
+-------------------------------
+26. Write a program to check whether a number is Armstrong.
+
+public class ArmstrongCheck {
+    public static void main(String[] args) {
+        int num = 153, original = num, sum = 0, digits = 0;
+        
+        // Find order/digit count
+        int temp = num;
+        while (temp > 0) { digits++; temp /= 10; }
+        
+        temp = num;
+        while (temp > 0) {
+            int remainder = temp % 10;
+            sum += Math.pow(remainder, digits);
+            temp /= 10;
+        }
+        System.out.println(original + " is Armstrong? " + (original == sum));
+    }
+}
+
+----------------------------
+27. Take marks of 5 subjects and:
+● Calculate total
+● Calculate percentage
+● Print grade (A/B/C/Fail)
+
+public class GradingSystem {
+    public static void main(String[] args) {
+        int m1 = 85, m2 = 78, m3 = 92, m4 = 65, m5 = 88;
+        int total = m1 + m2 + m3 + m4 + m5;
+        double percentage = total / 5.0;
+
+        char grade;
+        if (percentage >= 85) grade = 'A';
+        else if (percentage >= 70) grade = 'B';
+        else if (percentage >= 50) grade = 'C';
+        else grade = 'F';
+
+        System.out.printf("Total: %d | Percentage: %.2f%% | Grade: %c\n", total, percentage, grade);
+    }
+}
+
+-------------------------------------
+
+28. Take user age and:
+● Check eligibility for voting
+
+public class VotingEligibility {
+    public static void main(String[] args) {
+        int age = 19;
+        if (age >= 18) {
+            System.out.println("Eligible to Vote.");
+        } else {
+            System.out.println("Not eligible to vote. Wait " + (18 - age) + " more years.");
+        }
+    }
+}
+
+-----------------------------------
+
+29. Create a menu-driven program:
+1. Add
+2. Subtract
+3. Exit
+
+import java.util.Scanner;
+
+public class MenuDrivenSystem {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        while (true) {
+            System.out.println("\n--- MENU --- \n1. Add\n2. Subtract\n3. Exit");
+            System.out.print("Choose an option: ");
+            int choice = sc.nextInt();
+            
+            if (choice == 3) {
+                System.out.println("Exiting Application.");
+                break;
+            }
+            
+            if (choice == 1 || choice == 2) {
+                System.out.print("Enter two numbers: ");
+                int v1 = sc.nextInt();
+                int v2 = sc.nextInt();
+                if (choice == 1) System.out.println("Sum: " + (v1 + v2));
+                else System.out.println("Difference: " + (v1 - v2));
+            } else {
+                System.out.println("Invalid Selection.");
+            }
+        }
+        sc.close();
+    }
+}
+
+-------------------------------
+
+30. Take a number and print its table until user stops (use loop).
+
+import java.util.Scanner;
+
+public class CustomTableLoop {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        String choice;
+        
+        do {
+            System.out.print("Enter number to generate math multiplication values: ");
+            int target = sc.nextInt();
+            for (int i = 1; i <= 10; i++) {
+                System.out.println(target + " x " + i + " = " + (target * i));
+            }
+            System.out.print("Generate another table? (type 'stop' to end, or any key to continue): ");
+            choice = sc.next();
+        } while (!choice.equalsIgnoreCase("stop"));
+        
+        System.out.println("Table printer shutdown completed safely.");
+        sc.close();
+    }
+}
+
+-----------------------------
+
+31. Fix the error:
+int x;
+System.out.println(x);
+
+public class FixedVar {
+    public static void main(String[] args) {
+        int x = 0; // Fixed: Explicit initialization added
+        System.out.println(x);
+    }
+}
+
+---------------------------------
+
+32. Fix:
+if(x = 10){
+System.out.println("Hello");
+}
+
+public class FixedCondition {
+    public static void main(String[] args) {
+        int x = 10;
+        if (x == 10) { // Fixed: Swapped assignment '=' for equality testing '=='
+            System.out.println("Hello");
+        }
+    }
+}
+
+----------------------------
+
+33. Fix infinite loop:
+while(i < 10){
+System.out.println(i);
+}
+
+public class FixedInfiniteLoop {
+    public static void main(String[] args) {
+        int i = 0;
+        while (i < 10) {
+            System.out.println(i);
+            i++; // Fixed: Loop step update statement guarantees execution termination
+        }
+    }
+}
+
+--------------------------------
+
+34. Print all prime numbers between 1 to 100.
+
+public class PrimesOneToHundred {
+    public static void main(String[] args) {
+        System.out.println("Prime numbers between 1 and 100:");
+        for (int i = 2; i <= 100; i++) {
+            boolean isPrime = true;
+            for (int j = 2; j <= Math.sqrt(i); j++) {
+                if (i % j == 0) { isPrime = false; break; }
+            }
+            if (isPrime) System.out.print(i + " ");
+        }
+    }
+}
+
+----------------------------------------------
+
+35. Find GCD of two numbers.
+
+public class GcdAlgorithm {
+    public static void main(String[] args) {
+        int n1 = 60, n2 = 36;
+        int a = n1, b = n2;
+        while (b != 0) {
+            int temp = b;
+            b = a % b;
+            a = temp;
+        }
+        System.out.println("GCD of " + n1 + " and " + n2 + " is: " + a);
+    }
+}
+
+----------------------------------------
+
+36. Find LCM of two numbers.
+
+public class LcmAlgorithm {
+    public static void main(String[] args) {
+        int n1 = 12, n2 = 18;
+        // Mathematical Rule: LCM = (n1 * n2) / GCD
+        int a = n1, b = n2;
+        while (b != 0) {
+            int temp = b; b = a % b; a = temp;
+        }
+        int gcd = a;
+        int lcm = (n1 * n2) / gcd;
+        System.out.println("LCM of " + n1 + " and " + n2 + " is: " + lcm);
+    }
+}
+
+-----------------------------------------
+
+37. Check whether a number is perfect number.
+
+public class PerfectNumber {
+    public static void main(String[] args) {
+        int num = 28, sum = 0;
+        for (int i = 1; i <= num / 2; i++) {
+            if (num % i == 0) sum += i;
+        }
+        System.out.println(num + " is a Perfect Number? " + (sum == num));
+    }
+}
+
+---------------------------------------------
+
+38. Create a number guessing game.
+
+import java.util.Scanner;
+import java.util.Random;
+
+public class GuessingGame {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        Random rd = new Random();
+        
+        int systemSecret = rd.nextInt(50) + 1; // Creates a random target number between 1 and 50
+        int userGuess = 0;
+        int attempts = 0;
+
+        System.out.println("=== Welcome to the Number Guessing Domain! ===");
+        System.out.println("I picked a mystery target integer between 1 and 50. Can you guess it?");
+
+        while (userGuess != systemSecret) {
+            System.out.print("Enter your guess: ");
+            userGuess = sc.nextInt();
+            attempts++;
+
+            if (userGuess > systemSecret) {
+                System.out.println("Too High! Lower your sights.");
+            } else if (userGuess < systemSecret) {
+                System.out.println("Too Low! Aim a bit higher.");
+            } else {
+                System.out.printf("CONGRATULATIONS! You unlocked the secret code in %d tries.\n", attempts);
+            }
+        }
+        sc.close();
+    }
+}
+
+==============================================================================

@@ -1,0 +1,429 @@
+Q1--------------------------
+
+import java.util.Scanner;
+
+class Main {
+    public static void main(String[] args) {
+       Scanner scan = new Scanner(System.in);
+       
+       System.out.println("Enter customer name");
+       String name = scan.nextLine();
+       
+       System.out.println("Enter consumer number");
+       int consumerNumber = scan.nextInt();
+       scan.nextLine();
+       
+        System.out.println("Enter consumed unit");
+       int consumedUnit = scan.nextInt();
+       scan.nextLine();
+       
+       double bill = 0.0;
+       if(consumedUnit <= 100){
+           bill = consumedUnit * 5;
+           
+            }
+            else if (consumedUnit >100 && consumedUnit <= 200){
+                bill = consumedUnit * 7;
+            }
+            else 
+            {
+                bill = consumedUnit * 10;
+            }
+            
+            if (bill > 1500){
+                bill = bill * 0.05 ;
+            }
+            
+            // Display complete bill details
+        System.out.println("\n--- Electricity Bill ---");
+        System.out.println("Customer Name: " + name);
+        System.out.println("Consumer Number: " + consumerNumber);
+        System.out.println("Units Consumed: " + consumedUnit);
+        System.out.printf("Total Bill Amount: Rs. %.2f%n", bill);
+        
+        scan.close();
+    }  
+}
+
+============================================
+Q2----------
+
+class School{
+
+public static void main(string args[]){
+
+Scanner scan = new Scanner(System.in);
+
+System.out.println("enter student name");
+string name= scan.nextLine();
+
+System.out.println("Enter roll number");
+int rollNumber = scan.nextInt();
+
+double total = 0.0;
+System.out.println("Enter marks");
+	for (int i=0; i<5; i++)
+	{
+	int marks = scan.nextInt();
+	
+	}
+System.out.println("Total marks are: ");
+double total = 0.0;
+
+}
+
+}
+
+=============================================
+Q3--------
+
+import java.util.Scanner;
+
+public class BankMenu {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        double balance = 1000.0;  // initial balance
+        int choice;
+
+        while (true) {
+            System.out.println("\n--- Bank Menu ---");
+            System.out.println("1. Check Balance");
+            System.out.println("2. Deposit Money");
+            System.out.println("3. Withdraw Money");
+            System.out.println("4. Exit");
+            System.out.print("Enter your choice: ");
+            choice = sc.nextInt();
+
+            switch (choice) {
+                case 1:
+                    System.out.println("Current balance: " + balance);
+                    break;
+
+                case 2:
+                    System.out.print("Enter amount to deposit: ");
+                    double deposit = sc.nextDouble();
+                    if (deposit > 0) {
+                        balance += deposit;
+                        System.out.println("Successfully deposited: " + deposit);
+                    } else {
+                        System.out.println("Invalid amount.");
+                    }
+                    break;
+
+                case 3:
+                    System.out.print("Enter amount to withdraw: ");
+                    double withdraw = sc.nextDouble();
+                    if (withdraw > 0 && withdraw <= balance) {
+                        balance -= withdraw;
+                        System.out.println("Successfully withdrawn: " + withdraw);
+                    } else if (withdraw > balance) {
+                        System.out.println("Insufficient balance.");
+                    } else {
+                        System.out.println("Invalid amount.");
+                    }
+                    break;
+
+                case 4:
+                    System.out.println("Thank you. Exiting...");
+                    sc.close();
+                    return; // or break; with a condition to exit loop
+
+                default:
+                    System.out.println("Invalid choice. Try again.");
+            }
+        }
+    }
+}
+=============================================
+Q4----------
+import java.util.Scanner;
+
+public class GroceryBilling {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter number of items: ");
+        int n = sc.nextInt();
+
+        String[] names = new String[n];
+        int[] qty = new int[n];
+        double[] price = new double[n];
+        double[] total = new double[n];   // total per item (qty × price)
+
+        double bill = 0.0;
+
+        // Input details for each item
+        for (int i = 0; i < n; i++) {
+            System.out.println("\n--- Item " + (i + 1) + " ---");
+            System.out.print("Item name: ");
+            names[i] = sc.next();
+            System.out.print("Quantity: ");
+            qty[i] = sc.nextInt();
+            System.out.print("Price per unit (₹): ");
+            price[i] = sc.nextDouble();
+
+            total[i] = qty[i] * price[i];
+            bill += total[i];
+        }
+
+        // Apply discount if bill > 3000
+        double discount = 0.0;
+        if (bill > 3000) {
+            discount = 0.10 * bill;     // 10% discount
+            bill -= discount;
+        }
+
+        // Print final bill
+        System.out.println("\n" + "=".repeat(50));
+        System.out.println("              GROCERY SHOP - FINAL BILL");
+        System.out.println("=".repeat(50));
+        System.out.printf("%-12s %8s %8s %10s\n", "ITEM", "QTY", "PRICE", "TOTAL");
+        System.out.println("-".repeat(50));
+        for (int i = 0; i < n; i++) {
+            System.out.printf("%-12s %8d %8.2f %10.2f\n",
+                    names[i], qty[i], price[i], total[i]);
+        }
+        System.out.println("-".repeat(50));
+        System.out.printf("SUB TOTAL: ₹%.2f\n", (bill + discount));
+        System.out.printf("DISCOUNT (10%%): -₹%.2f\n", discount);
+        System.out.printf("FINAL BILL: ₹%.2f\n", bill);
+        System.out.println("=".repeat(50));
+
+        sc.close();
+    }
+}
+===========================================
+Q5-------
+
+import java.util.Scanner;
+
+public class SalarySlip {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter employee name: ");
+        String name = sc.nextLine();
+
+        System.out.print("Enter employee ID: ");
+        String id = sc.nextLine();
+
+        System.out.print("Enter basic salary (₹): ");
+        double basic = sc.nextDouble();
+
+        // Calculate components
+        double hra = 0.20 * basic;   // 20%
+        double da  = 0.10 * basic;   // 10%
+        double pf  = 0.08 * basic;   // 8%
+
+        double gross = basic + hra + da;
+        double net   = gross - pf;
+
+        // Print formatted salary slip
+        System.out.println("\n");
+        System.out.println("=".repeat(50));
+        System.out.println("            C-DAC MUMBAI - SALARY SLIP");
+        System.out.println("=".repeat(50));
+        System.out.printf("Employee Name : %s\n", name);
+        System.out.printf("Employee ID   : %s\n", id);
+        System.out.println("-".repeat(50));
+        System.out.printf("%-18s : ₹%10.2f\n", "Basic Salary", basic);
+        System.out.printf("%-18s : ₹%10.2f\n", "HRA (20%)", hra);
+        System.out.printf("%-18s : ₹%10.2f\n", "DA (10%)", da);
+        System.out.printf("%-18s : ₹%10.2f\n", "PF (8%)", pf);
+        System.out.println("-".repeat(50));
+        System.out.printf("%-18s : ₹%10.2f\n", "Gross Salary", gross);
+        System.out.printf("%-18s : ₹%10.2f\n\n", "Net Salary", net);
+        System.out.println("=".repeat(50));
+
+        sc.close();
+    }
+}
+===========================================
+Q6-----
+
+import java.util.Scanner;
+
+public class BusSeatBooking {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        boolean[] seats = new boolean[10];   // false = available, true = booked
+        int choice;
+
+        while (true) {
+            System.out.println("\n--- Bus Seat Booking ---");
+            System.out.println("1. View Available Seats");
+            System.out.println("2. Book a Seat");
+            System.out.println("3. Cancel a Seat");
+            System.out.println("4. Exit");
+            System.out.print("Enter your choice: ");
+            choice = sc.nextInt();
+
+            switch (choice) {
+                case 1:
+                    System.out.println("\nSeat No.  | Status");
+                    System.out.println("--------+--------");
+                    for (int i = 0; i < 10; i++) {
+                        String status = seats[i] ? "Booked" : "Available";
+                        System.out.printf("%4d    | %s\n", i + 1, status);
+                    }
+                    break;
+
+                case 2:
+                    System.out.print("Enter seat number (1-10) to book: ");
+                    int bookSeat = sc.nextInt() - 1;   // convert to 0–9 index
+
+                    if (bookSeat < 0 || bookSeat >= 10) {
+                        System.out.println("Invalid seat number.");
+                    } else if (seats[bookSeat]) {
+                        System.out.println("Seat already booked. Choose another seat.");
+                    } else {
+                        seats[bookSeat] = true;
+                        System.out.println("Seat " + (bookSeat + 1) + " booked successfully.");
+                    }
+                    break;
+
+                case 3:
+                    System.out.print("Enter seat number (1-10) to cancel: ");
+                    int cancelSeat = sc.nextInt() - 1;
+
+                    if (cancelSeat < 0 || cancelSeat >= 10) {
+                        System.out.println("Invalid seat number.");
+                    } else if (!seats[cancelSeat]) {
+                        System.out.println("Seat is already available (not booked).");
+                    } else {
+                        seats[cancelSeat] = false;
+                        System.out.println("Seat " + (cancelSeat + 1) + " cancelled.");
+                    }
+                    break;
+
+                case 4:
+                    System.out.println("Thank you. Exiting...");
+                    sc.close();
+                    return;
+
+                default:
+                    System.out.println("Invalid choice. Try again.");
+            }
+        }
+    }
+}
+
+===========================================
+Q7-----
+
+import java.util.Scanner;
+
+class Recharge {
+    public static void main(String args[]) {
+        Scanner sc = new Scanner(System.in);
+
+        String mobNo = "";
+
+        while (true) {
+            System.out.print("Enter mobile number (10 digits): ");
+            mobNo = sc.nextLine();
+
+            // Only check length, no digit check
+            if (mobNo.length() != 10) {
+                System.out.println("Invalid number. Mobile number must be exactly 10 digits.");
+                continue;   // ask again
+            }
+
+            // If length is 10, accept it and break
+            break;
+        }
+
+        System.out.println("1. Recharge = 199, validity 28 days");
+        System.out.println("2. Recharge = 399, validity 56 days");
+        System.out.println("3. Recharge = 599, validity 84 days");
+        System.out.print("Enter your choice from 1 to 3: ");
+        int choice = sc.nextInt();
+
+        String plan = "";
+        int amount = 0;
+        int days = 0;
+
+        switch (choice) {
+            case 1:
+                plan = "Rs. 199 Plan";
+                amount = 199;
+                days = 28;
+                break;
+
+            case 2:
+                plan = "Rs. 399 Plan";
+                amount = 399;
+                days = 56;
+                break;
+
+            case 3:
+                plan = "Rs. 599 Plan";
+                amount = 599;
+                days = 84;
+                break;
+
+            default:
+                System.out.println("Invalid choice. Please select 1, 2, or 3.");
+                sc.close();
+                return;
+        }
+
+        System.out.println("==================");
+        System.out.println("          RECHARGE CONFIRMATION");
+        System.out.println("==================");
+        System.out.println("Mobile Number: " + mobNo);
+        System.out.println("Selected Plan  : " + plan);
+        System.out.println("Recharge Amount: ₹" + amount);
+        System.out.println("Validity       : " + days + " days");
+        System.out.println("Status         : Recharged successfully");
+
+        sc.close();
+    }
+}
+============================================
+Q8-----------
+
+import java.util.Scanner;
+
+class Patient{
+
+public static void main(String args[]){
+
+Scanner scan = new Scanner(System.in);
+
+
+for(int i=0; i++; i<3){
+System.out.println("Enter patient id");
+int patientId = scan.nextInt();
+
+System.out.println("Enter patient name");
+String patientName = scan.nextLine();
+
+System.out.println("Enter patient age");
+int age = scan.nextInt();
+
+System.out.println("Enter patient disease");
+String disease = scan.nextLine();
+}
+
+void display patientDetails(){
+for(int i= 0; i<3; i++){
+System.out.println(" patient id: " + patientId);
+System.out.println("patient name: " + patientName);
+System.out.println("patient age" + age);
+System.out.println("patient disease" +disease);
+}
+}
+
+void check(){
+for(int i= 0; i<3; i++){
+if(age >= 60){
+System.out.println("Patient is senior citizen");
+}
+}
+
+}
+
+}
+
+}

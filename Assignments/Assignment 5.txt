@@ -1,0 +1,398 @@
+Question 1: E-Commerce Inventory Container
+An e-commerce company needs a flexible system to store different types of products (e.g., electronics,
+clothing, books).
+Task:
+Design a generic class Inventory<T> to store product items.
+Requirements:
+● Store a single product of type T
+● Provide methods to:
+○ Add product
+○ Retrieve product
+● Create and test the class with:
+○ Electronics objects
+○ Clothing objects
+● Display product details
+--------------------------------
+// Base class for all products to keep our system cleanly organized
+abstract class BaseProduct {
+    private String name;
+    private double price;
+
+    public BaseProduct(String name, double price) {
+        this.name = name;
+        this.price = price;
+    }
+
+    public String getName() { return name; }
+    public double getPrice() { return price; }
+
+    // Abstract method to force every product category to show its unique details
+    public abstract void displayDetails();
+}
+
+// Concrete class representing Electronics
+class Electronics extends BaseProduct {
+    private String brand;
+    private int warrantyMonths;
+
+    public Electronics(String name, double price, String brand, int warrantyMonths) {
+        super(name, price);
+        this.brand = brand;
+        this.warrantyMonths = warrantyMonths;
+    }
+
+    @Override
+    public void displayDetails() {
+        System.out.println("[Electronics] Product: " + getName() + 
+                           " | Brand: " + brand + 
+                           " | Price: $" + String.format("%.2f", getPrice()) + 
+                           " | Warranty: " + warrantyMonths + " months");
+    }
+}
+
+// Concrete class representing Clothing
+class Clothing extends BaseProduct {
+    private String size;
+    private String material;
+
+    public Clothing(String name, double price, String size, String material) {
+        super(name, price);
+        this.size = size;
+        this.material = material;
+    }
+
+    @Override
+    public void displayDetails() {
+        System.out.println("[Clothing] Product: " + getName() + 
+                           " | Size: " + size + 
+                           " | Material: " + material + 
+                           " | Price: $" + String.format("%.2f", getPrice()));
+    }
+}
+
+// --- Design a Generic Class Inventory<T> ---
+class Inventory<T> {
+    // Variable to store a single product of type T
+    private T item;
+
+    // Method to add a product
+    public void addProduct(T item) {
+        this.item = item;
+    }
+
+    // Method to retrieve the product
+    public T getProduct() {
+        return this.item;
+    }
+    
+    // Check if the container has an item
+    public boolean isEmpty() {
+        return this.item == null;
+    }
+}
+
+// --- Test Class to Execute the Implementation ---
+public class EcommerceInventorySystem {
+    public static void main(String[] args) {
+        System.out.println("--- Testing Generic E-Commerce Inventory Containers ---\n");
+
+        // 1. Create and test the container with an Electronics object
+        Inventory<Electronics> electronicsInventory = new Inventory<>();
+        Electronics laptop = new Electronics("MacBook Pro", 1999.99, "Apple", 12);
+        
+        electronicsInventory.addProduct(laptop);
+        
+        // 2. Create and test the container with a Clothing object
+        Inventory<Clothing> clothingInventory = new Inventory<>();
+        Clothing jacket = new Clothing("Winter Parka", 149.50, "XL", "Gore-Tex");
+        
+        clothingInventory.addProduct(jacket);
+
+        // 3. Retrieve and display product details from inventories
+        System.out.println("Retrieving items from generic storage containers:");
+        System.out.println("-------------------------------------------------");
+        
+        if (!electronicsInventory.isEmpty()) {
+            Electronics retrievedLaptop = electronicsInventory.getProduct();
+            retrievedLaptop.displayDetails();
+        }
+
+        if (!clothingInventory.isEmpty()) {
+            Clothing retrievedJacket = clothingInventory.getProduct();
+            retrievedJacket.displayDetails();
+        }
+    }
+}
+
+====================================
+
+Question 2: Report Generator (Generic Method)
+A business analytics system needs to generate reports for different types of data (sales, employee names,
+product IDs).
+Task:
+Create a generic method to generate and display reports for any data type.
+Requirements:
+● Accept an array or list of any type
+● Print all elements in a formatted way
+● Test with:
+○ Sales figures (Integer/Double)
+○ Employee names (String)
+○ Product IDs (Integer)
+-------------------------------------
+import java.util.Arrays;
+import java.util.List;
+
+public class AnalyticsReportGenerator {
+
+    /**
+     * Requirements: Create a generic method to generate and display reports for any data type.
+     * This method accepts an array of any type T, formats it, and prints it elegantly.
+     */
+    public static <T> void generateArrayReport(String reportTitle, T[] dataItems) {
+        System.out.println("=== " + reportTitle.toUpperCase() + " ===");
+        System.out.println("Total Records: " + dataItems.length);
+        System.out.println("------------------------------------");
+        
+        for (int i = 0; i < dataItems.length; i++) {
+            // Formatted print treating every object uniformly using its toString() logic
+            System.out.printf(" Record #%03d: %s\n", (i + 1), dataItems[i]);
+        }
+        System.out.println("====================================\n");
+    }
+
+    /**
+     * Overloaded version that accepts a List of any type T.
+     * This provides the platform maximum flexibility regardless of how data is stored.
+     */
+    public static <T> void generateListReport(String reportTitle, List<T> dataItems) {
+        System.out.println("=== " + reportTitle.toUpperCase() + " ===");
+        System.out.println("Total Records: " + dataItems.size());
+        System.out.println("------------------------------------");
+        
+        int count = 1;
+        for (T item : dataItems) {
+            System.out.printf(" Record #%03d: %s\n", count++, item);
+        }
+        System.out.println("====================================\n");
+    }
+
+    public static void main(String[] args) {
+        System.out.println("--- Starting Business Analytics Reporting Engine ---\n");
+
+        // 1. Test with: Sales figures (Double/Integer)
+        Double[] salesFigures = {14500.75, 23000.00, 8950.40, 41200.10};
+        generateArrayReport("Q1 Corporate Sales Report ($)", salesFigures);
+
+        // 2. Test with: Employee names (String)
+        String[] employeeNames = {"Alice Johnson", "Bob Smith", "Charlie Patel", "Diana Prince"};
+        generateArrayReport("HR Active Employees Directory", employeeNames);
+
+        // 3. Test with: Product IDs (Integer) using a Collection/List setup
+        List<Integer> productIds = Arrays.asList(90210, 88341, 11024, 76439, 55412);
+        generateListReport("Warehouse Inventory Product IDs", productIds);
+    }
+}
+
+====================================
+
+Question 3: Financial Calculator (Bounded Generics)
+A finance company needs a system to calculate totals from numerical datasets like transactions, salaries,
+or profits.
+Task:
+Implement a program using bounded generics.
+Requirements:
+● Create a method that accepts only subclasses of Number
+● Calculate:
+○ Sum
+○ Average
+● Test with:
+○ Integer transactions
+○ Double salary data
+----------------------------------------
+import java.util.Arrays;
+import java.util.List;
+
+public class FinancialCalculator {
+
+    /**
+     * Bounded Generic Method: <T extends Number> restricts this method 
+     * to accept only lists of classes that inherit from java.lang.Number 
+     * (e.g., Integer, Double, Float, Long).
+     */
+    public static <T extends Number> void analyzeDataset(String datasetName, List<T> dataset) {
+        System.out.println("=== FINANCIAL REPORT: " + datasetName.toUpperCase() + " ===");
+        
+        if (dataset == null || dataset.isEmpty()) {
+            System.out.println("Error: Dataset is empty.\n");
+            return;
+        }
+
+        double sum = 0.0;
+
+        // Iterate through elements and extract doubleValue() safely from the Number object
+        for (T element : dataset) {
+            sum += element.doubleValue();
+        }
+
+        double average = sum / dataset.size();
+
+        // Print formatted results
+        System.out.printf("Total Records Processed : %d\n", dataset.size());
+        System.out.printf("Sum                     : $%,.2f\n", sum);
+        System.out.printf("Calculated Average      : $%,.2f\n", average);
+        System.out.println("==================================================\n");
+    }
+
+    public static void main(String[] args) {
+        System.out.println("--- Booting Bounded Generics Financial Engine ---\n");
+
+        // 1. Test with: Integer transactions
+        List<Integer> integerTransactions = Arrays.asList(1500, 4200, 850, 12000, 3100);
+        analyzeDataset("Daily Retail Transactions", integerTransactions);
+
+        // 2. Test with: Double salary data
+        List<Double> doubleSalaries = Arrays.asList(7500.50, 8200.75, 5400.00, 11250.25);
+        analyzeDataset("Corporate Payroll Salaries", doubleSalaries);
+        
+        // --- Compile-Time Guard Rails Demonstration ---
+        // Un-commenting the code below will fail compilation instantly because 
+        // String is NOT a subclass of Number. Bounded generics keep data pure!
+        
+        // List<String> textData = Arrays.asList("100", "200");
+        // analyzeDataset("Invalid Data", textData); 
+    }
+}
+
+===================================
+
+Question 4: Payment Processing using Generics
+A company is building a simple payment system that supports different payment types such as:
+● Credit Card
+● UPI
+The system should use Generics so that it can handle different payment types in a flexible way.
+1. Create Base Class
+● Create a class Payment with:
+○ paymentId
+○ amount
+● Add a method displayPayment()
+2. Create Subclasses
+● Create at least two subclasses:
+○ CreditCardPayment
+○ UPIPayment
+● Each should override displayPayment()
+C-DAC Mumbai
+3. Use ArrayList with Generics
+● Create a separate ArrayList for:
+○ Credit card payments
+○ UPI payments
+● Add at least 2–3 records in each list
+4. Generic Method (Using Wildcard)
+● Create a method that:
+○ Accepts a list of any type that extends Payment (? extends Payment)
+○ Traverses the list
+○ Displays all payments
+5. Execution
+● Call the method for both lists
+● Display all payment details
+---------------------------------------
+import java.util.ArrayList;
+import java.util.List;
+
+// 1. Create Base Class Payment
+class Payment {
+    private String paymentId;
+    private double amount;
+
+    public Payment(String paymentId, double amount) {
+        this.paymentId = paymentId;
+        this.amount = amount;
+    }
+
+    public String getPaymentId() { return paymentId; }
+    public double getAmount() { return amount; }
+
+    public void displayPayment() {
+        System.out.printf("Payment ID: %s | Base Amount: $%.2f\n", paymentId, amount);
+    }
+}
+
+// 2. Create Subclasses: CreditCardPayment
+class CreditCardPayment extends Payment {
+    private String cardNumber;
+    private double processingFee;
+
+    public CreditCardPayment(String paymentId, double amount, String cardNumber, double processingFee) {
+        super(paymentId, amount);
+        this.cardNumber = cardNumber;
+        this.processingFee = processingFee;
+    }
+
+    // Override displayPayment()
+    @Override
+    public void displayPayment() {
+        double total = getAmount() + processingFee;
+        System.out.printf("[CREDIT CARD] ID: %s | Card: ****-****-****-%s | Amount: $%.2f | Fee: $%.2f | Total: $%.2f\n",
+                getPaymentId(), cardNumber.substring(cardNumber.length() - 4), getAmount(), processingFee, total);
+    }
+}
+
+// 2. Create Subclasses: UPIPayment
+class UPIPayment extends Payment {
+    private String upiId;
+
+    public UPIPayment(String paymentId, double amount, String upiId) {
+        super(paymentId, amount);
+        this.upiId = upiId;
+    }
+
+    // Override displayPayment()
+    @Override
+    public void displayPayment() {
+        System.out.printf("[UPI]         ID: %s | VPA/UPI-ID: %s | Amount: $%.2f (No processing fees applied)\n",
+                getPaymentId(), upiId, getAmount());
+    }
+}
+
+// Main processing system execution engine
+public class PaymentProcessingSystem {
+
+    /**
+     * 4. Generic Method (Using Wildcard)
+     * Accepts a list of any type that extends Payment (? extends Payment).
+     * This makes the method read-only for elements of type Payment or its subclasses.
+     */
+    public static void processAndDisplayPayments(String batchName, List<? extends Payment> paymentList) {
+        System.out.println("=== BATCH: " + batchName.toUpperCase() + " ===");
+        System.out.println("Processing " + paymentList.size() + " transactions...");
+        System.out.println("---------------------------------------------------------------------------------");
+        
+        // Traverse the generic list
+        for (Payment p : paymentList) {
+            // Polymorphism guarantees the overridden subclass method executes automatically
+            p.displayPayment(); 
+        }
+        System.out.println("=================================================================================\n");
+    }
+
+    public static void main(String[] args) {
+        System.out.println("--- Starting Generic Payment Processing Engine ---\n");
+
+        // 3. Use ArrayList with Generics for Credit Card Payments
+        List<CreditCardPayment> ccList = new ArrayList<>();
+        ccList.add(new CreditCardPayment("TXN-CC-101", 250.50, "1234567890123456", 3.50));
+        ccList.add(new CreditCardPayment("TXN-CC-102", 89.99, "9876543210987654", 1.20));
+        ccList.add(new CreditCardPayment("TXN-CC-103", 1200.00, "5412759381042938", 15.00));
+
+        // 3. Use ArrayList with Generics for UPI Payments
+        List<UPIPayment> upiList = new ArrayList<>();
+        upiList.add(new UPIPayment("TXN-UPI-201", 15.00, "alex@okaxis"));
+        upiList.add(new UPIPayment("TXN-UPI-202", 450.00, "samuel@oksbi"));
+        upiList.add(new UPIPayment("TXN-UPI-203", 92.75, "retailer@okicici"));
+
+        // 5. Execution: Call the method for both lists to display all details
+        processAndDisplayPayments("Credit Card Ledger Entries", ccList);
+        processAndDisplayPayments("Real-Time UPI Ledger Entries", upiList);
+    }
+}
+==================================
+===================================

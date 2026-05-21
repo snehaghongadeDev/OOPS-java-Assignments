@@ -1,0 +1,516 @@
+Q1: Online Shopping System
+Design a system for an e-commerce platform to manage products, orders, and payments.
+1.1 Create a class Product with:
+● productId (int)
+● productName (String)
+● price (String input from user)
+1.2 Add a method in Product to convert price from String to double using Wrapper class.
+1.3 Create a class Order with:
+● customerName (String)
+● array of Product
+1.4 Write a method in Order to:
+● iterate through all products
+● fetch numeric price
+● calculate and return total bill
+1.5 Overload the total calculation method:
+● one method → normal total
+● second method → total after applying discount (%)
+1.6 Create a method to generate bill using:
+● StringBuilder or StringBuffer
+● Include:
+○ customer name
+○ list of products
+○ total amount
+1.7 Create an interface Payment with:
+● pay(double amount)
+● refund(double amount)
+C-DAC Mumbai
+1.8 Create two classes:
+● UPIPayment
+● CardPayment
+Implement Payment and provide different messages (method overriding).
+1.9 In main method:
+● take user input
+● create products and order
+● ask user to choose payment type
+● call appropriate payment method
+1.10 Add exception handling for:
+● invalid price (NumberFormatException)
+● product count ≤ 0
+● invalid payment option
+1.11 Display:
+● formatted bill
+● final payable amount
+● payment success message
+
+--------------------------
+import java.util.Scanner;
+
+// 1.7 Create an interface Payment
+interface Payment {
+    void pay(double amount);
+    void refund(double amount);
+}
+
+// 1.8 Create UPIPayment implementing Payment
+class UPIPayment implements Payment {
+    @Override
+    public void pay(double amount) {
+        System.out.println("\n[UPI] Processing payment of $" + String.format("%.2f", amount) + " via UPI...");
+        System.out.println("[UPI] Verification successful! MPIN entered.");
+        System.out.println("[UPI] Payment Success! Transaction ID: UPI" + System.currentTimeMillis() % 100000);
+    }
+
+    @Override
+    public void refund(double amount) {
+        System.out.println("[UPI] Refunding $" + String.format("%.2f", amount) + " to the linked bank account.");
+    }
+}
+
+// 1.8 Create CardPayment implementing Payment
+class CardPayment implements Payment {
+    @Override
+    public void pay(double amount) {
+        System.out.println("\n[CARD] Connecting to the secure payment gateway...");
+        System.out.println("[CARD] Charging $" + String.format("%.2f", amount) + " to your card.");
+        System.out.println("[CARD] Payment Success! Authorization Code: CHIP" + System.currentTimeMillis() % 100000);
+    }
+
+    @Override
+    public void refund(double amount) {
+        System.out.println("[CARD] Refunding $" + String.format("%.2f", amount) + " to your Credit/Debit card.");
+    }
+}
+
+// 1.1 Create a class Product
+class Product {
+    private int productId;
+    private String productName;
+    private String priceStr; // price (String input from user)
+
+    public Product(int productId, String productName, String priceStr) {
+        this.productId = productId;
+        this.productName = productName;
+        this.priceStr = priceStr;
+    }
+
+    // 1.2 Method to convert price from String to double using Wrapper class
+    public double getNumericPrice() throws NumberFormatException {
+        // Double.parseDouble is the wrapper class method used here
+        return Double.parseDouble(priceStr);
+    }
+
+    public int getProductId() { return productId; }
+    public String getProductName() { return productName; }
+    public String getPriceStr() { return priceStr; }
+}
+
+// 1.3 Create a class Order
+class Order {
+    private String customerName;
+    private Product[] products; // Array of Product
+
+    public Order(String customerName, Product[] products) {
+        this.customerName = customerName;
+        this.products = products;
+    }
+
+    // 1.4 & 1.5 Method Overloading: Normal total calculation
+    public double calculateTotal() {
+        double total = 0;
+        // Iterate through all products
+        for (Product product : products) {
+            // Fetch numeric price using our wrapper converter
+            total += product.getNumericPrice();
+        }
+        return total;
+    }
+
+    // 1.5 Method Overloading: Total after applying discount (%)
+    public double calculateTotal(double discountPercentage) {
+        double total = calculateTotal();
+        double discountAmount = total * (discountPercentage / 100.0);
+        return total - discountAmount;
+    }
+
+    // 1.6 Create a method to generate bill using StringBuilder
+    public String generateBill(double finalAmount) {
+        StringBuilder bill = new StringBuilder();
+        bill.append("\n==================================\n");
+        bill.append("          INVOICE / BILL          \n");
+        bill.append("==================================\n");
+        bill.append("Customer Name: ").append(customerName).append("\n");
+        bill.append("----------------------------------\n");
+        bill.append(String.format("%-10s %-15s %-10s\n", "ID", "Product Name", "Price"));
+        bill.append("----------------------------------\n");
+        
+        for (Product p : products) {
+            bill.append(String.format("%-10d %-15s $%10.2f\n", 
+                    p.getProductId(), 
+                    p.getProductName(), 
+                    p.getNumericPrice()));
+        }
+        
+        bill.append("----------------------------------\n");
+        bill.append(String.format("Final Payable Amount:       $%10.2f\n", finalAmount));
+        bill.append("==================================\n");
+        
+        return bill.toString();
+    }
+}
+
+// 1.9 In main method: Handle input, orchestration, and exceptions
+public class OnlineShoppingSystem {
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        
+        System.out.println("--- Welcome to the E-Commerce Platform ---");
+        
+        try {
+            // 1.6 Take Customer Name input
+            System.out.print("Enter Customer Name: ");
+            String customerName = scanner.nextLine().trim();
+            if (customerName.isEmpty()) {
+                customerName = "Guest Customer";
+            }
+
+            // 1.10 Exception handling for: product count <= 0
+            System.out.print("Enter number of products to buy: ");
+            int productCount = Integer.parseInt(scanner.nextLine());
+            if (productCount <= 0) {
+                throw new IllegalArgumentException("Product count must be greater than 0.");
+            }
+
+            Product[] products = new Product[productCount];
+
+            // Loop to populate products array
+            for (int i = 0; i < productCount; i++) {
+                System.out.println("\nEnter details for Product #" + (i + 1) + ":");
+                System.out.print("Enter Product ID (integer): ");
+                int id = Integer.parseInt(scanner.nextLine());
+                
+                System.out.print("Enter Product Name: ");
+                String name = scanner.nextLine();
+                
+                System.out.print("Enter Product Price (as String text, e.g., 49.99): ");
+                String priceStr = scanner.nextLine();
+
+                products[i] = new Product(id, name, priceStr);
+                
+                // Trigger a check early to catch parsing errors immediately
+                products[i].getNumericPrice(); 
+            }
+
+            // Create Order
+            Order order = new Order(customerName, products);
+
+            // Ask user for discount preferences to demonstrate overloading
+            System.out.print("\nDo you have a discount coupon? (yes/no): ");
+            String hasCoupon = scanner.nextLine().trim().toLowerCase();
+            
+            double finalPayableAmount = 0;
+            if (hasCoupon.equals("yes")) {
+                System.out.print("Enter discount percentage (e.g., 10 for 10%): ");
+                double discount = Double.parseDouble(scanner.nextLine());
+                // Calls the overloaded method with discount parameter
+                finalPayableAmount = order.calculateTotal(discount);
+            } else {
+                // Calls normal total calculation method
+                finalPayableAmount = order.calculateTotal();
+            }
+
+            // 1.10 Exception handling for: invalid payment option
+            System.out.println("\nSelect Payment Method:");
+            System.out.println("1. UPI Payment");
+            System.out.println("2. Card Payment");
+            System.out.print("Choice (1 or 2): ");
+            int paymentChoice = Integer.parseInt(scanner.nextLine());
+
+            Payment paymentMethod = null;
+            if (paymentChoice == 1) {
+                paymentMethod = new UPIPayment();
+            } else if (paymentChoice == 2) {
+                paymentMethod = new CardPayment();
+            } else {
+                throw new IllegalArgumentException("Invalid payment option selected.");
+            }
+
+            // 1.11 Display: formatted bill
+            String generatedBill = order.generateBill(finalPayableAmount);
+            System.out.println(generatedBill);
+
+            // 1.11 Display: final payable amount and process payment success message
+            paymentMethod.pay(finalPayableAmount);
+
+        } catch (NumberFormatException e) {
+            // 1.10 Exception handling for invalid numeric types or raw text strings
+            System.out.println("\n[ERROR] NumberFormatException: You entered an invalid price or number format.");
+            System.out.println("Details: " + e.getMessage());
+        } catch (IllegalArgumentException e) {
+            // Catches custom business rule violations (product count <= 0 or wrong payment options)
+            System.out.println("\n[ERROR] Input Constraint Violation: " + e.getMessage());
+        } catch (Exception e) {
+            System.out.println("\n[ERROR] An unexpected error occurred: " + e.getMessage());
+        } finally {
+            scanner.close();
+            System.out.println("\nThank you for using our system!");
+        }
+    }
+}
+
+===================================
+===================================
+Q2: Smart Banking System
+Design a system to manage bank accounts and transactions.
+2.1 Create a base class Account with:
+● accountNumber (int)
+● accountHolderName (String)
+● balance (double)
+2.2 Create derived classes:
+● SavingsAccount
+● CurrentAccount
+using inheritance.
+2.3 Override a method displayAccountDetails() in both child classes to show account type (method
+overriding).
+2.4 Create an interface BankService with:
+● deposit(double amount)
+● withdraw(double amount)
+2.5 Implement BankService in account classes and define logic for deposit and withdrawal.
+2.6 Accept balance as String input and convert it into double using Wrapper classes.
+2.7 Overload deposit method:
+● deposit(amount)
+● deposit(amount, bonus)
+2.8 Implement withdrawal method:
+● subtract amount from balance
+● ensure balance does not go below zero
+2.9 Create a method to generate account summary using:
+● StringBuilder or StringBuffer
+● Include:
+○ account details
+○ current balance
+2.10 Add exception handling for:
+C-DAC Mumbai
+● invalid numeric input
+● negative deposit/withdrawal
+● withdrawal greater than balance
+2.11 In main method:
+● take input
+● create account object
+● perform deposit and withdrawal
+● display updated account summary
+------------------------------------------------
+import java.util.Scanner;
+
+// 2.4 Create an interface BankService
+interface BankService {
+    void deposit(double amount);
+    void withdraw(double amount);
+}
+
+// 2.1 Create a base class Account
+abstract class Account implements BankService {
+    protected int accountNumber;
+    protected String accountHolderName;
+    protected double balance;
+
+    public Account(int accountNumber, String accountHolderName, double balance) {
+        this.accountNumber = accountNumber;
+        this.accountHolderName = accountHolderName;
+        this.balance = balance;
+    }
+
+    // 2.3 Base declaration for method overriding
+    public abstract void displayAccountDetails();
+
+    // 2.5 Define base logic for simple deposit
+    @Override
+    public void deposit(double amount) {
+        // 2.10 Handling negative deposit
+        if (amount <= 0) {
+            throw new IllegalArgumentException("Deposit amount must be positive.");
+        }
+        this.balance += amount;
+        System.out.println("Successfully deposited: $" + String.format("%.2f", amount));
+    }
+
+    // 2.7 Overload deposit method to include a bonus amount
+    public void deposit(double amount, double bonus) {
+        if (amount <= 0 || bonus < 0) {
+            throw new IllegalArgumentException("Deposit and bonus amounts must not be negative.");
+        }
+        double totalDeposit = amount + bonus;
+        this.balance += totalDeposit;
+        System.out.println("Successfully deposited: $" + String.format("%.2f", amount) + " (Plus Bonus: $" + String.format("%.2f", bonus) + ")");
+    }
+
+    // 2.5 & 2.8 Implement withdrawal method
+    @Override
+    public void withdraw(double amount) {
+        // 2.10 Handling negative withdrawal
+        if (amount <= 0) {
+            throw new IllegalArgumentException("Withdrawal amount must be positive.");
+        }
+        // 2.10 & 2.8 Ensure balance does not go below zero / greater than balance
+        if (amount > this.balance) {
+            throw new IllegalArgumentException("Insufficient funds! Withdrawal greater than available balance.");
+        }
+        this.balance -= amount;
+        System.out.println("Successfully withdrew: $" + String.format("%.2f", amount));
+    }
+
+    // 2.9 Create a method to generate account summary using StringBuilder
+    public String generateAccountSummary() {
+        StringBuilder summary = new StringBuilder();
+        summary.append("\n==================================\n");
+        summary.append("         ACCOUNT SUMMARY          \n");
+        summary.append("==================================\n");
+        summary.append("Account Number : ").append(accountNumber).append("\n");
+        summary.append("Holder Name    : ").append(accountHolderName).append("\n");
+        return summary.toString();
+    }
+}
+
+// 2.2 Create derived class SavingsAccount using inheritance
+class SavingsAccount extends Account {
+    private double interestRate;
+
+    public SavingsAccount(int accountNumber, String accountHolderName, double balance, double interestRate) {
+        super(accountNumber, accountHolderName, balance);
+        this.interestRate = interestRate;
+    }
+
+    // 2.3 Override method displayAccountDetails()
+    @Override
+    public void displayAccountDetails() {
+        System.out.println("Account Type   : Savings Account");
+        System.out.println("Interest Rate  : " + interestRate + "%");
+    }
+
+    // 2.9 Override to add savings-specific details to summary
+    @Override
+    public String generateAccountSummary() {
+        StringBuilder summary = new StringBuilder(super.generateAccountSummary());
+        summary.append("Account Type   : Savings Account\n");
+        summary.append("Interest Rate  : ").append(interestRate).append("%\n");
+        summary.append("Current Balance: $").append(String.format("%.2f", balance)).append("\n");
+        summary.append("==================================");
+        return summary.toString();
+    }
+}
+
+// 2.2 Create derived class CurrentAccount using inheritance
+class CurrentAccount extends Account {
+    private double overdraftLimit;
+
+    public CurrentAccount(int accountNumber, String accountHolderName, double balance, double overdraftLimit) {
+        super(accountNumber, accountHolderName, balance);
+        this.overdraftLimit = overdraftLimit;
+    }
+
+    // 2.3 Override method displayAccountDetails()
+    @Override
+    public void displayAccountDetails() {
+        System.out.println("Account Type   : Current Account");
+        System.out.println("Overdraft Limit: $" + overdraftLimit);
+    }
+
+    // 2.9 Override to add current-specific details to summary
+    @Override
+    public String generateAccountSummary() {
+        StringBuilder summary = new StringBuilder(super.generateAccountSummary());
+        summary.append("Account Type   : Current Account\n");
+        summary.append("Overdraft Limit: $").append(String.format("%.2f", overdraftLimit)).append("\n");
+        summary.append("Current Balance: $").append(String.format("%.2f", balance)).append("\n");
+        summary.append("==================================");
+        return summary.toString();
+    }
+}
+
+// 2.11 Main Driver Class
+public class SmartBankingSystem {
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        System.out.println("--- Welcome to the Smart Banking System ---");
+
+        try {
+            // Take inputs
+            System.out.print("Enter Account Number (integer): ");
+            int accNum = Integer.parseInt(scanner.nextLine());
+
+            System.out.print("Enter Account Holder Name: ");
+            String name = scanner.nextLine();
+
+            // 2.6 Accept balance as String input and convert using Wrapper classes
+            System.out.print("Enter Initial Balance (as String text, e.g., 500.50): ");
+            String balanceStr = scanner.nextLine();
+            // Double.parseDouble is the wrapper implementation handles conversion
+            double initialBalance = Double.parseDouble(balanceStr);
+            
+            if (initialBalance < 0) {
+                throw new IllegalArgumentException("Initial balance cannot be negative.");
+            }
+
+            System.out.println("\nSelect Account Type:");
+            System.out.println("1. Savings Account");
+            System.out.println("2. Current Account");
+            System.out.print("Choice (1 or 2): ");
+            int typeChoice = Integer.parseInt(scanner.nextLine());
+
+            Account myAccount = null;
+
+            if (typeChoice == 1) {
+                System.out.print("Enter Interest Rate (%): ");
+                double rate = Double.parseDouble(scanner.nextLine());
+                myAccount = new SavingsAccount(accNum, name, initialBalance, rate);
+            } else if (typeChoice == 2) {
+                System.out.print("Enter Overdraft Limit ($): ");
+                double limit = Double.parseDouble(scanner.nextLine());
+                myAccount = new CurrentAccount(accNum, name, initialBalance, limit);
+            } else {
+                throw new IllegalArgumentException("Invalid Account Type option selected.");
+            }
+
+            // Confirm account creation with overridden display details
+            System.out.println("\nAccount Created Successfully!");
+            myAccount.displayAccountDetails();
+
+            // Perform Operations
+            System.out.print("\nEnter amount to deposit: ");
+            double depAmount = Double.parseDouble(scanner.nextLine());
+            
+            System.out.print("Enter promotional deposit bonus (enter 0 if none): ");
+            double bonusAmount = Double.parseDouble(scanner.nextLine());
+
+            if (bonusAmount > 0) {
+                // Calls overloaded deposit with bonus
+                myAccount.deposit(depAmount, bonusAmount); 
+            } else {
+                // Calls regular deposit
+                myAccount.deposit(depAmount); 
+            }
+
+            System.out.print("\nEnter amount to withdraw: ");
+            double withAmount = Double.parseDouble(scanner.nextLine());
+            myAccount.withdraw(withAmount);
+
+            // 2.11 Display updated account summary
+            System.out.println(myAccount.generateAccountSummary());
+
+        } catch (NumberFormatException e) {
+            // 2.10 Exception handling for invalid numeric input
+            System.out.println("\n[ERROR] NumberFormatException: You entered an invalid alphanumeric string for a numeric field.");
+            System.out.println("Details: " + e.getMessage());
+        } catch (IllegalArgumentException e) {
+            // 2.10 Exception handling for negative deposit/withdrawal or withdrawal > balance
+            System.out.println("\n[ERROR] Transaction Refused: " + e.getMessage());
+        } catch (Exception e) {
+            System.out.println("\n[ERROR] An unexpected banking error occurred: " + e.getMessage());
+        } finally {
+            scanner.close();
+            System.out.println("\nThank you for banking with us.");
+        }
+    }
+}
+
+================================
+================================
